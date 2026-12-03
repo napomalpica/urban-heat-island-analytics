@@ -24,6 +24,12 @@ Computed directly from [`etapa_2_observatorio/uhi_timeseries_master.csv`](etapa_
 
 ![Paris Monthly Mean LST Seasonal Matrix](assets/paris_uhi_seasonal_matrix.png)
 
+### Power BI Integration (Preliminary Version)
+
+Preliminary Power BI dashboard prototype (*Observatoire du Climat Urbain de Paris*) connected to the Stage 1 time-series output (`uhi_timeseries_master.csv`), combining KPI cards, choropleth mapping by *arrondissement*, seasonal filters, and scatter analyses:
+
+![Power BI Dashboard — Preliminary Version](assets/paris_uhi_powerbi_preliminary.png)
+
 ### Repository Architecture & Structure
 
 The project is organized into two complementary stages:
@@ -40,7 +46,8 @@ urban-heat-island-analytics/
 │   └── generate_figures.py           # Reproducible script generating the README figures
 ├── assets/
 │   ├── paris_uhi_vulnerability_overview.png
-│   └── paris_uhi_seasonal_matrix.png
+│   ├── paris_uhi_seasonal_matrix.png
+│   └── paris_uhi_powerbi_preliminary.png
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -101,6 +108,10 @@ Calculados directamente sobre [`etapa_2_observatorio/uhi_timeseries_master.csv`]
 - **Menor vulnerabilidad térmica:** El **12ème** (Bois de Vincennes: NDVI medio de verano `0.47`, LST `26.2 °C`, UVI `50.8`) y el **16ème** (Bois de Boulogne: NDVI `0.44`, LST `26.1 °C`, UVI `54.7`) registran los valores más bajos de UVI.
 - **Mayor vulnerabilidad térmica:** El **15ème** (LST `29.7 °C`, UVI `73.8`), el **18ème** (UVI `72.1`) y el **11ème** (NDVI `0.15`, LST `29.3 °C`, UVI `70.4`) combinan altas temperaturas superficiales estivales, baja cobertura vegetal y elevada densidad de población residente.
 
+### Integración en Power BI (Versión Preliminar)
+
+Prototipo preliminar de tablero en Power BI (*Observatoire du Climat Urbain de Paris*) conectado a la serie temporal exportada en la Etapa 1 (`uhi_timeseries_master.csv`), integrando tarjetas KPI, cartografía por *arrondissement*, filtros estacionales y gráficos de dispersión (ver figura en la sección superior).
+
 ### Arquitectura y Estructura del Repositorio
 
 El proyecto se organiza en dos etapas complementarias:
@@ -117,7 +128,8 @@ urban-heat-island-analytics/
 │   └── generate_figures.py           # Script reproducible para generar las figuras del README
 ├── assets/
 │   ├── paris_uhi_vulnerability_overview.png
-│   └── paris_uhi_seasonal_matrix.png
+│   ├── paris_uhi_seasonal_matrix.png
+│   └── paris_uhi_powerbi_preliminary.png
 ├── .gitignore
 ├── LICENSE
 └── README.md
