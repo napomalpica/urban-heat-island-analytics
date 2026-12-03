@@ -2,6 +2,8 @@
 
 *Read in [English](#english) · Leer en [Español](#español)*
 
+![Paris UHI Summer Vulnerability & Vegetation Cooling](assets/paris_uhi_vulnerability_overview.png)
+
 ---
 
 <a id="english"></a>
@@ -11,6 +13,16 @@
 End-to-end geospatial workflow to extract, process, and visualize **Urban Heat Islands (UHI)** and population heat exposure using multi-sensor satellite imagery and spatial demographic data.
 
 Although the primary case study covers the **20 *arrondissements* of Paris (1er to 20ème)** from **2016 to 2026**, the pipeline and web observatory are region-agnostic and can be replicated for any city.
+
+### Key Results (Paris, 2016–2026)
+
+Computed directly from [`etapa_2_observatorio/uhi_timeseries_master.csv`](etapa_2_observatorio/uhi_timeseries_master.csv) using [`scripts/generate_figures.py`](scripts/generate_figures.py):
+
+- **Vegetation cooling effect:** Across the 20 *arrondissements* in summer (Jun–Aug), mean Land Surface Temperature (LST) and Sentinel-2 NDVI show a negative correlation (**r = -0.53**).
+- **Lowest thermal vulnerability:** The **12ème** (Bois de Vincennes: mean summer NDVI `0.47`, LST `26.2 °C`, UVI `50.8`) and **16ème** (Bois de Boulogne: NDVI `0.44`, LST `26.1 °C`, UVI `54.7`) register the lowest UVI scores.
+- **Highest thermal vulnerability:** The **15ème** (LST `29.7 °C`, UVI `73.8`), **18ème** (UVI `72.1`), and **11ème** (NDVI `0.15`, LST `29.3 °C`, UVI `70.4`) combine high summer surface temperatures, limited vegetation cover, and dense resident populations.
+
+![Paris Monthly Mean LST Seasonal Matrix](assets/paris_uhi_seasonal_matrix.png)
 
 ### Repository Architecture & Structure
 
@@ -24,6 +36,11 @@ urban-heat-island-analytics/
 │   ├── uhi_timeseries_master.csv     # Consolidated district-level time series (2016–2026)
 │   ├── requirements.txt              # Python dependencies for Stage 2
 │   └── README.md                     # Stage 2 quickstart guide
+├── scripts/
+│   └── generate_figures.py           # Reproducible script generating the README figures
+├── assets/
+│   ├── paris_uhi_vulnerability_overview.png
+│   └── paris_uhi_seasonal_matrix.png
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -76,6 +93,14 @@ Flujo de trabajo geoespacial completo para extraer, procesar y visualizar el fen
 
 Aunque el caso de estudio principal cubre los **20 *arrondissements* de París (1er al 20ème)** entre **2016 y 2026**, la arquitectura del pipeline y del observatorio es agnóstica a la región y puede replicarse en cualquier ciudad.
 
+### Resultados Principales (París, 2016–2026)
+
+Calculados directamente sobre [`etapa_2_observatorio/uhi_timeseries_master.csv`](etapa_2_observatorio/uhi_timeseries_master.csv) mediante [`scripts/generate_figures.py`](scripts/generate_figures.py):
+
+- **Efecto de enfriamiento vegetal:** En verano (jun–ago), la temperatura superficial media (LST) y el NDVI de Sentinel-2 presentan una correlación negativa entre los 20 *arrondissements* (**r = -0.53**).
+- **Menor vulnerabilidad térmica:** El **12ème** (Bois de Vincennes: NDVI medio de verano `0.47`, LST `26.2 °C`, UVI `50.8`) y el **16ème** (Bois de Boulogne: NDVI `0.44`, LST `26.1 °C`, UVI `54.7`) registran los valores más bajos de UVI.
+- **Mayor vulnerabilidad térmica:** El **15ème** (LST `29.7 °C`, UVI `73.8`), el **18ème** (UVI `72.1`) y el **11ème** (NDVI `0.15`, LST `29.3 °C`, UVI `70.4`) combinan altas temperaturas superficiales estivales, baja cobertura vegetal y elevada densidad de población residente.
+
 ### Arquitectura y Estructura del Repositorio
 
 El proyecto se organiza en dos etapas complementarias:
@@ -88,6 +113,11 @@ urban-heat-island-analytics/
 │   ├── uhi_timeseries_master.csv     # Serie temporal consolidada por distrito (2016–2026)
 │   ├── requirements.txt              # Dependencias de Python para la Etapa 2
 │   └── README.md                     # Guía rápida de la Etapa 2
+├── scripts/
+│   └── generate_figures.py           # Script reproducible para generar las figuras del README
+├── assets/
+│   ├── paris_uhi_vulnerability_overview.png
+│   └── paris_uhi_seasonal_matrix.png
 ├── .gitignore
 ├── LICENSE
 └── README.md
