@@ -249,13 +249,19 @@ import json
 @st.cache_resource
 def init_ee():
     try:
-        service_account = 'uhi-streamlit-app@titanium-vision-322421.iam.gserviceaccount.com'
-        if os.path.exists('gee_credentials.json'):
-            credentials = ee.ServiceAccountCredentials(service_account, 'gee_credentials.json')
+        cred_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gee_credentials.json')
+        if os.path.exists(cred_path):
+            with open(cred_path, 'r', encoding='utf-8') as f:
+                key_dict = json.load(f)
+            service_account = os.getenv('GEE_SERVICE_ACCOUNT', key_dict.get('client_email'))
+            project_id = os.getenv('GEE_PROJECT_ID', key_dict.get('project_id'))
+            credentials = ee.ServiceAccountCredentials(service_account, cred_path)
         else:
             key_dict = dict(st.secrets["gee_service_account"])
+            service_account = os.getenv('GEE_SERVICE_ACCOUNT', key_dict.get('client_email'))
+            project_id = os.getenv('GEE_PROJECT_ID', key_dict.get('project_id'))
             credentials = ee.ServiceAccountCredentials(service_account, key_data=json.dumps(key_dict))
-        ee.Initialize(credentials, project='titanium-vision-322421')
+        ee.Initialize(credentials, project=project_id)
         return True
     except Exception as e:
         return str(e)
@@ -266,7 +272,6 @@ if auth_status is not True:
     st.stop()
 
 # 6. CARGA DE DATOS TABULARES Y GEOJSON
-@st.cache_data
 @st.cache_data
 def load_tabular_data():
     script_dir = os.path.dirname(os.path.abspath(__file__))
