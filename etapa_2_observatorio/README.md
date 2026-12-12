@@ -1,37 +1,14 @@
-# Stage 2 — Interactive UHI Web Observatory (`etapa_2_observatorio`)
+# Étape 2 — Observatoire web des îlots de chaleur (`etapa_2_observatorio`)
 
-*Read in [English](#english) · Leer en [Español](#español)*
+Application Streamlit + Folium qui affiche les pixels de température de surface (LST à 30 m, Landsat 8/9) depuis Google Earth Engine avec les séries par arrondissement (`uhi_timeseries_master.csv`). L'interface est disponible en français, anglais et espagnol.
 
----
-
-<a id="english"></a>
-
-## English
-
-Interactive Streamlit + Folium web application displaying 30 m Landsat 8/9 Land Surface Temperature (LST) tiles from Google Earth Engine alongside district-level indicators (`uhi_timeseries_master.csv`) with a trilingual UI (**ES / FR / EN**).
-
-### Quickstart
+## Lancement rapide
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Place your Google Earth Engine service account key at `etapa_2_observatorio/gee_credentials.json` (ignored by Git) or configure `st.secrets["gee_service_account"]` on Streamlit Cloud. For full documentation, methodology, and references, see the [root README](../README.md).
+Placez la clé JSON de votre compte de service Google Earth Engine dans `etapa_2_observatorio/gee_credentials.json` (ignoré par Git), ou configurez `st.secrets["gee_service_account"]` sur Streamlit Cloud.
 
----
-
-<a id="español"></a>
-
-## Español
-
-Aplicación web interactiva en Streamlit + Folium que renderiza píxeles térmicos (LST, 30 m) de Landsat 8/9 desde Google Earth Engine junto con indicadores distritales (`uhi_timeseries_master.csv`) e interfaz trilingüe (**ES / FR / EN**).
-
-### Inicio rápido
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-Guarda la clave JSON de tu cuenta de servicio de Google Earth Engine en `etapa_2_observatorio/gee_credentials.json` (excluido por Git) o configura `st.secrets["gee_service_account"]` en Streamlit Cloud. Para la documentación completa, metodología y referencias, consulta el [README principal](../README.md).
+Pour la méthodologie complète, les résultats et les références, consultez le [README principal](../README.md).
