@@ -1,49 +1,61 @@
-# Urban Heat Island (UHI) Analytics & Observatory
+# Îlots de chaleur urbains — Paris (2016–2026)
 
-*Read in [English](#english) · Leer en [Español](#español)*
+Chaîne de traitement Python / Google Earth Engine et observatoire web Streamlit pour mesurer les **îlots de chaleur urbains (ICU)** et l'exposition de la population à partir d'images satellites et de données démographiques.
 
-![Paris UHI Summer Vulnerability & Vegetation Cooling](assets/paris_uhi_vulnerability_overview.png)
+Le cas d'étude porte sur les **20 arrondissements de Paris (2016–2026)**, mais le pipeline et l'application peuvent être repris pour n'importe quelle autre ville.
+
+![Vulnérabilité thermique estivale et effet de la végétation à Paris](assets/paris_uhi_vulnerability_overview.png)
 
 ---
 
-<a id="english"></a>
+## Principaux résultats (Paris, 2016–2026)
 
-## English
+Résultats calculés à partir de [`etapa_2_observatorio/uhi_timeseries_master.csv`](etapa_2_observatorio/uhi_timeseries_master.csv) avec [`scripts/generate_figures.py`](scripts/generate_figures.py) :
 
-End-to-end geospatial workflow to extract, process, and visualize **Urban Heat Islands (UHI)** and population heat exposure using multi-sensor satellite imagery and spatial demographic data.
+- **Rôle de la végétation :** en été (juin–août), la température de surface (LST) et le NDVI Sentinel-2 montrent une corrélation négative (**r = -0,53**) à l'échelle des 20 arrondissements.
+- **Arrondissements les moins vulnérables :** le **12e** (bois de Vincennes : NDVI estival moyen `0,47`, LST `26,2 °C`, UVI `50,8`) et le **16e** (bois de Boulogne : NDVI `0,44`, LST `26,1 °C`, UVI `54,7`).
+- **Arrondissements les plus exposés :** le **15e** (LST `29,7 °C`, UVI `73,8`), le **18e** (UVI `72,1`) et le **11e** (NDVI `0,15`, LST `29,3 °C`, UVI `70,4`), qui cumulent forte chaleur de surface, faible végétation et forte densité résidentielle.
 
-Although the primary case study covers the **20 *arrondissements* of Paris (1er to 20ème)** from **2016 to 2026**, the pipeline and web observatory are region-agnostic and can be replicated for any city.
+![Température de surface moyenne mensuelle par arrondissement à Paris](assets/paris_uhi_seasonal_matrix.png)
 
-### Key Results (Paris, 2016–2026)
+---
 
-Computed directly from [`etapa_2_observatorio/uhi_timeseries_master.csv`](etapa_2_observatorio/uhi_timeseries_master.csv) using [`scripts/generate_figures.py`](scripts/generate_figures.py):
+## Tableau de bord Power BI (prototype)
 
-- **Vegetation cooling effect:** Across the 20 *arrondissements* in summer (Jun–Aug), mean Land Surface Temperature (LST) and Sentinel-2 NDVI show a negative correlation (**r = -0.53**).
-- **Lowest thermal vulnerability:** The **12ème** (Bois de Vincennes: mean summer NDVI `0.47`, LST `26.2 °C`, UVI `50.8`) and **16ème** (Bois de Boulogne: NDVI `0.44`, LST `26.1 °C`, UVI `54.7`) register the lowest UVI scores.
-- **Highest thermal vulnerability:** The **15ème** (LST `29.7 °C`, UVI `73.8`), **18ème** (UVI `72.1`), and **11ème** (NDVI `0.15`, LST `29.3 °C`, UVI `70.4`) combine high summer surface temperatures, limited vegetation cover, and dense resident populations.
+Prototype connecté au fichier `uhi_timeseries_master.csv` (*Observatoire du Climat Urbain de Paris*) : indicateurs clés, carte par arrondissement, filtres saisonniers et nuages de points.
 
-![Paris Monthly Mean LST Seasonal Matrix](assets/paris_uhi_seasonal_matrix.png)
+![Prototype Power BI — Observatoire du Climat Urbain de Paris](assets/paris_uhi_powerbi_preliminary.png)
 
-### Power BI Integration (Preliminary Version)
+---
 
-Preliminary Power BI dashboard prototype (*Observatoire du Climat Urbain de Paris*) connected to the Stage 1 time-series output (`uhi_timeseries_master.csv`), combining KPI cards, choropleth mapping by *arrondissement*, seasonal filters, and scatter analyses:
+## Indicateurs
 
-![Power BI Dashboard — Preliminary Version](assets/paris_uhi_powerbi_preliminary.png)
+| Indicateur | Résolution / Échelle | Source | Description |
+| :--- | :--- | :--- | :--- |
+| **Température de surface (LST, °C)** | 30 m | Landsat 8/9 (`ST_B10`) | Chaleur émise par les toits, la voirie et les sols sous rayonnement solaire (distincte de la température de l'air à l'ombre). |
+| **Indice de végétation (NDVI)** | 10 m (`-1` à `+1`) | Sentinel-2 MSI (`B8`, `B4`) | Densité du couvert végétal. Proche de `0` pour les surfaces minérales ; supérieur à `0,40` pour les parcs boisés. |
+| **Exposition démographique** | Arrondissement | WorldPop | Population résidente permanente, afin de distinguer les zones d'activité peu habitées des quartiers résidentiels denses. |
+| **Indice de vulnérabilité (UVI)** | `0` à `100` | Composite | Indice de priorité combinant la LST (50 %), le déficit végétal `1 - NDVI` (30 %) et la population résidente (20 %). |
 
-### Repository Architecture & Structure
+---
 
-The project is organized into two complementary stages:
+## Organisation du projet
+
+Le dépôt est découpé en deux étapes :
+
+- **Étape 1 (`uhi_data_pipeline.ipynb`) :** notebook Python connecté à Google Earth Engine. Il applique le masquage nuageux, agrège les séries Landsat 8/9, Sentinel-2, ERA5-Land et WorldPop sur les polygones d'arrondissements et exporte `uhi_timeseries_master.csv`.
+- **Étape 2 (`etapa_2_observatorio/`) :** application Streamlit, Folium et Plotly (interface FR / EN / ES). Elle affiche les pixels thermiques à 30 m depuis Google Earth Engine avec les limites administratives, des graphiques pluriannuels et l'export CSV.
 
 ```text
 urban-heat-island-analytics/
-├── uhi_data_pipeline.ipynb           # Stage 1: Cloud ETL & time-series generation (Python + GEE)
+├── uhi_data_pipeline.ipynb               # Étape 1 : extraction et agrégation (Python + GEE)
 ├── etapa_2_observatorio/
-│   ├── app.py                        # Stage 2: Interactive Streamlit + Folium + GEE web observatory (ES/FR/EN)
-│   ├── uhi_timeseries_master.csv     # Consolidated district-level time series (2016–2026)
-│   ├── requirements.txt              # Python dependencies for Stage 2
-│   └── README.md                     # Stage 2 quickstart guide
+│   ├── app.py                            # Étape 2 : observatoire web (Streamlit + Folium + GEE)
+│   ├── uhi_timeseries_master.csv         # Série temporelle consolidée par arrondissement (2016–2026)
+│   ├── requirements.txt                  # Dépendances Python
+│   └── README.md                         # Guide rapide de l'étape 2
 ├── scripts/
-│   └── generate_figures.py           # Reproducible script generating the README figures
+│   └── generate_figures.py               # Script de génération des figures
 ├── assets/
 │   ├── paris_uhi_vulnerability_overview.png
 │   ├── paris_uhi_seasonal_matrix.png
@@ -53,135 +65,45 @@ urban-heat-island-analytics/
 └── README.md
 ```
 
-- **Stage 1 (`uhi_data_pipeline.ipynb`) — Cloud ETL & Data Pipeline:** Python notebook connected to Google Earth Engine that applies cloud masking, aggregates satellite collections (Landsat 8/9, Sentinel-2, ERA5-Land, and WorldPop) across municipal polygons, and exports the master time-series dataset (`uhi_timeseries_master.csv`) for statistical analysis, Power BI dashboards, or the Stage 2 observatory.
-- **Stage 2 (`etapa_2_observatorio/`) — Interactive Pixel & Vector Web Observatory:** Web application built with Streamlit, Folium, and Plotly with an integrated trilingual interface (French, English, Spanish). It connects to Google Earth Engine to render 30 m thermal pixels over street networks and building footprints, combined with administrative boundaries, multi-year charts, and downloadable CSV tables.
+---
 
-### Indicators Guide
+## Lancer l'observatoire en local
 
-| Indicator | Resolution / Scale | Source | Description |
-| :--- | :--- | :--- | :--- |
-| **Land Surface Temperature (LST, °C)** | 30 m | Landsat 8/9 (`ST_B10`) | Radiative heat emitted by roofs, roads, and ground surfaces under solar radiation (distinct from shaded air temperature). |
-| **Vegetation Index (NDVI)** | 10 m (`-1` to `+1`) | Sentinel-2 MSI (`B8`, `B4`) | Density and vigor of vegetation cover. Values near `0` indicate impervious surfaces (stone, asphalt); values `> 0.40` indicate wooded parks. |
-| **Demographic Exposure** | District level | WorldPop | Permanent resident population per district, distinguishing hot industrial zones from densely populated residential neighborhoods. |
-| **Urban Vulnerability Index (UVI)** | `0` to `100` pts | Composite | Priority index combining surface heat (50%), vegetation deficit `1 - NDVI` (30%), and resident population (20%). |
-
-### Running Stage 2 Locally
-
-1. Clone the repository and enter the Stage 2 directory:
+1. Cloner le dépôt et ouvrir le dossier de l'étape 2 :
    ```bash
    git clone https://github.com/napomalpica/urban-heat-island-analytics.git
    cd urban-heat-island-analytics/etapa_2_observatorio
    ```
 
-2. Install Python dependencies:
+2. Installer les dépendances :
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Google Earth Engine credentials:** Create a Google Cloud Service Account with Earth Engine access and download its JSON private key as `gee_credentials.json` inside `etapa_2_observatorio/` (this file is excluded by `.gitignore`). The application automatically reads `client_email` and `project_id` from the JSON key (or from `st.secrets["gee_service_account"]` when deployed on Streamlit Cloud, or via `GEE_SERVICE_ACCOUNT` / `GEE_PROJECT_ID` environment variables).
+3. **Authentification Google Earth Engine :** créer un compte de service (*Service Account*) sur Google Cloud avec accès à Earth Engine et enregistrer la clé JSON sous `etapa_2_observatorio/gee_credentials.json` (ignoré par Git). L'application lit aussi `st.secrets["gee_service_account"]` sur Streamlit Cloud, ou les variables d'environnement `GEE_SERVICE_ACCOUNT` et `GEE_PROJECT_ID`.
 
-4. Launch the application:
+4. Démarrer l'application :
    ```bash
    streamlit run app.py
    ```
 
-### Adapting the Workflow to Another City
+---
 
-1. **Generate the dataset (Stage 1):** Run `uhi_data_pipeline.ipynb` replacing the study area polygons with the administrative boundaries (districts, wards, or municipalities) of your target city to export a new `uhi_timeseries_master.csv`.
-2. **Update the observatory (Stage 2):** In `etapa_2_observatorio/app.py`, update the default map center coordinates (currently Paris `[48.8566, 2.3522]`) and replace the GeoJSON source in `load_paris_geojson()` with your target city's administrative boundaries.
+## Adapter le projet à une autre ville
+
+1. **Données (étape 1) :** dans `uhi_data_pipeline.ipynb`, remplacer la géométrie d'étude par les découpages administratifs de votre ville pour générer un nouveau `uhi_timeseries_master.csv`.
+2. **Observatoire (étape 2) :** dans `etapa_2_observatorio/app.py`, modifier les coordonnées de centrage (actuellement Paris `[48.8566, 2.3522]`) et remplacer la source GeoJSON dans `load_paris_geojson()`.
 
 ---
 
-<a id="español"></a>
+## Sources et références
 
-## Español
-
-Flujo de trabajo geoespacial completo para extraer, procesar y visualizar el fenómeno de **Isla de Calor Urbana (UHI)** y la exposición térmica de la población a partir de imágenes satelitales multisensor y datos demográficos espaciales.
-
-Aunque el caso de estudio principal cubre los **20 *arrondissements* de París (1er al 20ème)** entre **2016 y 2026**, la arquitectura del pipeline y del observatorio es agnóstica a la región y puede replicarse en cualquier ciudad.
-
-### Resultados Principales (París, 2016–2026)
-
-Calculados directamente sobre [`etapa_2_observatorio/uhi_timeseries_master.csv`](etapa_2_observatorio/uhi_timeseries_master.csv) mediante [`scripts/generate_figures.py`](scripts/generate_figures.py):
-
-- **Efecto de enfriamiento vegetal:** En verano (jun–ago), la temperatura superficial media (LST) y el NDVI de Sentinel-2 presentan una correlación negativa entre los 20 *arrondissements* (**r = -0.53**).
-- **Menor vulnerabilidad térmica:** El **12ème** (Bois de Vincennes: NDVI medio de verano `0.47`, LST `26.2 °C`, UVI `50.8`) y el **16ème** (Bois de Boulogne: NDVI `0.44`, LST `26.1 °C`, UVI `54.7`) registran los valores más bajos de UVI.
-- **Mayor vulnerabilidad térmica:** El **15ème** (LST `29.7 °C`, UVI `73.8`), el **18ème** (UVI `72.1`) y el **11ème** (NDVI `0.15`, LST `29.3 °C`, UVI `70.4`) combinan altas temperaturas superficiales estivales, baja cobertura vegetal y elevada densidad de población residente.
-
-### Integración en Power BI (Versión Preliminar)
-
-Prototipo preliminar de tablero en Power BI (*Observatoire du Climat Urbain de Paris*) conectado a la serie temporal exportada en la Etapa 1 (`uhi_timeseries_master.csv`), integrando tarjetas KPI, cartografía por *arrondissement*, filtros estacionales y gráficos de dispersión (ver figura en la sección superior).
-
-### Arquitectura y Estructura del Repositorio
-
-El proyecto se organiza en dos etapas complementarias:
-
-```text
-urban-heat-island-analytics/
-├── uhi_data_pipeline.ipynb           # Etapa 1: ETL en la nube y generación de serie temporal (Python + GEE)
-├── etapa_2_observatorio/
-│   ├── app.py                        # Etapa 2: Observatorio web interactivo en Streamlit + Folium + GEE (ES/FR/EN)
-│   ├── uhi_timeseries_master.csv     # Serie temporal consolidada por distrito (2016–2026)
-│   ├── requirements.txt              # Dependencias de Python para la Etapa 2
-│   └── README.md                     # Guía rápida de la Etapa 2
-├── scripts/
-│   └── generate_figures.py           # Script reproducible para generar las figuras del README
-├── assets/
-│   ├── paris_uhi_vulnerability_overview.png
-│   ├── paris_uhi_seasonal_matrix.png
-│   └── paris_uhi_powerbi_preliminary.png
-├── .gitignore
-├── LICENSE
-└── README.md
-```
-
-- **Etapa 1 (`uhi_data_pipeline.ipynb`) — Extracción y procesamiento de datos:** Notebook en Python conectado a Google Earth Engine que filtra nubosidad, agrega colecciones satelitales (Landsat 8/9, Sentinel-2, ERA5-Land y WorldPop) sobre polígonos municipales y exporta la serie histórica consolidada (`uhi_timeseries_master.csv`) para análisis estadístico, tableros en Power BI o el observatorio web.
-- **Etapa 2 (`etapa_2_observatorio/`) — Visor cartográfico web interactivo:** Aplicación desarrollada en Streamlit, Folium y Plotly con interfaz trilingüe (español, francés e inglés). Conecta con Google Earth Engine para representar píxeles térmicos de 30 m sobre calles y edificios, integrando límites administrativos, gráficos multianuales y tablas descargables en CSV.
-
-### Guía de Indicadores
-
-| Indicador | Resolución / Escala | Fuente | Descripción |
-| :--- | :--- | :--- | :--- |
-| **Temperatura de Superficie (LST, °C)** | 30 m | Landsat 8/9 (`ST_B10`) | Calor radiante emitido por tejados, asfalto y suelo bajo radiación solar (distinto de la temperatura del aire a la sombra). |
-| **Índice de Vegetación (NDVI)** | 10 m (`-1` a `+1`) | Sentinel-2 MSI (`B8`, `B4`) | Densidad y vigor de la cobertura vegetal. Valores cercanos a `0` corresponden a asfalto o piedra; valores `> 0.40` indican parques arbolados. |
-| **Exposición Demográfica** | Nivel distrital | WorldPop | Población residente permanente por distrito, para diferenciar zonas industriales cálidas sin habitantes de barrios residenciales densos. |
-| **Índice de Vulnerabilidad Urbana (UVI)** | `0` a `100` pts | Compuesto | Indicador de prioridad que combina temperatura superficial (50%), déficit vegetal `1 - NDVI` (30%) y población residente (20%). |
-
-### Ejecución Local de la Etapa 2
-
-1. Clona el repositorio y accede a la carpeta de la Etapa 2:
-   ```bash
-   git clone https://github.com/napomalpica/urban-heat-island-analytics.git
-   cd urban-heat-island-analytics/etapa_2_observatorio
-   ```
-
-2. Instala las dependencias de Python:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Credenciales de Google Earth Engine:** Crea una cuenta de servicio (*Service Account*) en Google Cloud con permisos de Earth Engine y guarda su clave privada JSON como `gee_credentials.json` dentro de `etapa_2_observatorio/` (archivo ignorado en `.gitignore`). La aplicación lee automáticamente `client_email` y `project_id` desde el JSON (o desde `st.secrets["gee_service_account"]` en Streamlit Cloud, o mediante las variables de entorno `GEE_SERVICE_ACCOUNT` y `GEE_PROJECT_ID`).
-
-4. Inicia la aplicación:
-   ```bash
-   streamlit run app.py
-   ```
-
-### Cómo Adaptar el Proyecto a Otra Ciudad
-
-1. **Generar los datos (Etapa 1):** Ejecuta `uhi_data_pipeline.ipynb` reemplazando la geometría de estudio por los polígonos administrativos (barrios, distritos o comunas) de la nueva ciudad para exportar su `uhi_timeseries_master.csv`.
-2. **Actualizar el visor (Etapa 2):** En `etapa_2_observatorio/app.py`, cambia las coordenadas centrales (actualmente París `[48.8566, 2.3522]`) y reemplaza la fuente GeoJSON en `load_paris_geojson()` por los límites administrativos correspondientes.
-
----
-
-## Scientific References & Data Sources / Referencias Científicas y Fuentes de Datos
-
-- **Land Surface Temperature (LST):** U.S. Geological Survey (USGS) & NASA — *Landsat 8/9 OLI/TIRS Collection 2 Level-2 Science Products (`ST_B10`, 30 m)*. Calibration formula: `LST (°C) = (ST_B10 * 0.00341802 + 149.0) - 273.15`. https://doi.org/10.5066/P9OGBGM6
-- **Surface Reflectance & Vegetation (NDVI):** European Space Agency (ESA) / Copernicus — *Sentinel-2 MSI Level-2A (Bands B8 NIR and B4 Red, 10 m)*. https://dataspace.copernicus.eu/
-- **Climate Reanalysis:** ECMWF — *ERA5-Land Hourly and Monthly Data*. https://cds.climate.copernicus.eu/
-- **Spatial Demography:** Tatem, A. J. (2017). *WorldPop, open data for spatial demography*. Scientific Data, 4, 170004. https://www.worldpop.org/
-- **Municipal Boundaries:** Mairie de Paris — *Open Data Paris (Arrondissements 1er au 20ème)*. https://opendata.paris.fr/
-- **Reference Literature:**
+- **Landsat 8/9 (LST) :** USGS & NASA — *Collection 2 Level-2 (`ST_B10`, 30 m)*. Calibration : `LST (°C) = (ST_B10 * 0.00341802 + 149.0) - 273.15`. https://doi.org/10.5066/P9OGBGM6
+- **Sentinel-2 (NDVI) :** ESA / Copernicus — *MSI Level-2A (`B8` PIR, `B4` Rouge, 10 m)*. https://dataspace.copernicus.eu/
+- **Réanalyse climatique :** ECMWF — *ERA5-Land*. https://cds.climate.copernicus.eu/
+- **Démographie spatiale :** Tatem, A. J. (2017). *WorldPop, open data for spatial demography*. Scientific Data, 4, 170004. https://www.worldpop.org/
+- **Limites administratives :** Ville de Paris — *Open Data Paris (Arrondissements 1er au 20e)*. https://opendata.paris.fr/
+- **Bibliographie :**
   - Oke, T. R. (1982). *The energetic basis of the urban heat island*. Quarterly Journal of the Royal Meteorological Society, 108(455), 1–24.
   - Atelier Parisien d'Urbanisme — APUR (2023). *Les îlots de chaleur urbains à Paris : diagnostic et adaptation climatique*.
-  - Gorelick, N., et al. (2017). *Google Earth Engine: Planetary-scale geospatial analysis for everyone*. Remote Sensing of Environment, 202, 18–27.
+  - Gorelick, N. et al. (2017). *Google Earth Engine: Planetary-scale geospatial analysis for everyone*. Remote Sensing of Environment, 202, 18–27.
